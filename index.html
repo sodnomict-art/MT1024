@@ -1,0 +1,327 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Award, BookOpen } from 'lucide-react';
+
+// Сорилын өгөгдлийн сан (Алдааг засаж, цэгцэлсэн)
+const quizData = [
+  {
+    id: 1,
+    question: "Сурагч 13 нас хүрч асран хамгаалагчийн хяналттайгаар нийгмийн сүлжээг ашиглахаар болжээ. Дараах үйлдлүүдээс хуулийн хариуцлага хүлээж болохуйц эрх зүйн хэм хэмжээг зөрчсөн үйлдлийг сонгоно уу.",
+    options: [
+      { id: "A", text: "Бусдын хувийн мэдээлэл болон зургийг зөвшөөрөлгүй нийтлэх" },
+      { id: "B", text: "Ёс зүйгүй, хүчирхийлэл түрэмгийлэлтэй мэдээллээс зайлсхийх" },
+      { id: "C", text: "Танихгүй хүнтэй харилцахгүй, найзын хүсэлтийг авахгүй байх" },
+      { id: "D", text: "Тодорхой бүлэг, хэлэлцүүлэгт орохдоо бүлгээ зөв сонгох" }
+    ],
+    correctAnswer: "A",
+    explanation: "Бусдын хувийн мэдээлэл, гэрэл зургийг эзнийх нь зөвшөөрөлгүйгээр цахим орчинд түгээх нь хувь хүний нууцын халдашгүй байдалд халдсан үйлдэл бөгөөд хуулийн хариуцлага хүлээлгэдэг."
+  },
+  {
+    id: 2,
+    question: "Сурагч төлбөртэй зургийг төлбөр төлөлгүйгээр татаж авахад зурган дээр хээ, бичиг гарсан байв. Энэ нь тоон оюуны өмчийн хулгайг багасгах аль аргад хамаарах вэ?",
+    options: [
+      { id: "A", text: "Бүтээгдэхүүний загвар" },
+      { id: "B", text: "CD түлхүүр (CD key)" },
+      { id: "C", text: "Тоон усан тэмдэг (Digital Watermark)" },
+      { id: "D", text: "Тоон гарын үсэг (Digital Signature)" }
+    ],
+    correctAnswer: "C",
+    explanation: "Тоон усан тэмдэг (Digital Watermark) нь зураг, видео зэрэг бүтээгдэхүүний зохиогчийн эрхийг хамгаалах зорилгоор дээр нь байршуулдаг бүдэг бичиг эсвэл лого юм."
+  },
+  {
+    id: 3,
+    question: "Гэрэл зурагчин цахим орчинд зургаа өөрийн нэрээр тамгалж нийтэлдэг. Иргэн Э түүний зургийн тамгатай хэсгийг таслан устгаад өөрийн хуудсандаа нийтлэв. Иргэн Э-ийн хийсэн үйлдлийн талаарх АЛДААТАЙ тайлбарыг сонгоно уу.",
+    options: [
+      { id: "A", text: "Цахим орчинд бусдын оюуны өмчийг зөвшөөрөлгүй ашиглаж зөрчил гаргасан." },
+      { id: "B", text: "Гэрэл зургийг ашиглахдаа тамгатай хэсгийг устгасан нь оюуны өмчийн хулгай болно." },
+      { id: "C", text: "Цахим орчинд бусдын нийтэлсэн мэдээллийг хуулбарлах нь зөрчил үл болно." },
+      { id: "D", text: "Гэрэл зургийг ашиглахдаа зохиогчийн эрхийг зөрчсөн байна." }
+    ],
+    correctAnswer: "C",
+    explanation: "Цахим орчинд бусдын бүтээлийг зөвшөөрөлгүй хуулбарлан ашиглах нь оюуны өмчийн зөрчилд тооцогддог тул C сонголт нь алдаатай (буруу) дүгнэлт юм."
+  },
+  {
+    id: 4,
+    question: "WinZip программ нь файлыг шахаж, архивлаж, задалдаг. Энэхүү программ нь программ хангамжийн (ПХ) лицензийн аль төрөлд хамаарах вэ?",
+    options: [
+      { id: "A", text: "Арилжааны ПХ (Commercial software)" },
+      { id: "B", text: "Дундын ПХ (Shareware)" },
+      { id: "C", text: "Чөлөөт ПХ (Freeware)" },
+      { id: "D", text: "Нээлттэй эхийн ПХ (Open source)" }
+    ],
+    correctAnswer: "B",
+    explanation: "WinZip нь тодорхой хугацаанд үнэгүй туршиж үзэх боломжтой бөгөөд цаашид ашиглахын тулд төлбөр төлөхийг шаарддаг тул Shareware буюу Дундын ПХ-д хамаарна."
+  },
+  {
+    id: 5,
+    question: "MS PowerPoint программ нь программ хангамжийн лицензийн аль төрөлд хамаарах вэ?",
+    options: [
+      { id: "A", text: "Арилжааны ПХ (Commercial software)" },
+      { id: "B", text: "Дундын ПХ (Shareware)" },
+      { id: "C", text: "Чөлөөт ПХ (Freeware)" },
+      { id: "D", text: "Нээлттэй эхийн ПХ (Open source)" }
+    ],
+    correctAnswer: "A",
+    explanation: "Microsoft Office-ийн багц программууд, тэр дундаа PowerPoint нь худалдаж авч байж албан ёсны эрхтэйгээр ашигладаг Арилжааны (Commercial) программ хангамж юм."
+  },
+  {
+    id: 6,
+    question: "Мэдээллийн пирамид нь Өгөгдөл -> Мэдээлэл -> ? -> Мэргэн ухаан гэсэн шатлалтай байдаг. Гуравдугаар шатлалд юу байх вэ?",
+    options: [
+      { id: "A", text: "Боловсруулалт" },
+      { id: "B", text: "Мэдлэг" },
+      { id: "C", text: "Анализ" },
+      { id: "D", text: "Үр дүн" }
+    ],
+    correctAnswer: "B",
+    explanation: "Мэдээллийн системд Өгөгдөл (Data) боловсруулагдаж Мэдээлэл (Information) болдог бол, мэдээллийг ойлгож хэрэглэх чадварыг Мэдлэг (Knowledge) гэнэ. Үүний дээд талд Мэргэн ухаан (Wisdom) оршдог."
+  },
+  {
+    id: 7,
+    question: "Сурагч Pencil 2D программд 20 фрэйм бүхий хөдөлгөөнт дүрс хийжээ. 1 секундэд тоглогдох фрэймийн тоо (fps) 5 бол уг хөдөлгөөнт дүрс нийт хэдэн секунд үргэлжлэх вэ?",
+    options: [
+      { id: "A", text: "1 секунд" },
+      { id: "B", text: "4 секунд" },
+      { id: "C", text: "5 секунд" },
+      { id: "D", text: "20 секунд" }
+    ],
+    correctAnswer: "B",
+    explanation: "Нийт фрэймийн тоог 1 секундэд тоглогдох хурданд хувааж хугацааг олно. 20 фрэйм / 5 fps = 4 секунд."
+  },
+  {
+    id: 8,
+    question: "Дараах өргөтгөлүүдээс зөвхөн зурган файлын төрлүүдийг агуулсан хувилбарыг сонгоно уу.",
+    options: [
+      { id: "A", text: "*.PSD, *.GIF, *.JPEG, *.PNG, *.TIFF" },
+      { id: "B", text: "*.PSD, *.GIF, *.MPEG, *.PNG, *.DOC" },
+      { id: "C", text: "*.MID, *.WAV, *.JPEG, *.PNG, *.TIFF" },
+      { id: "D", text: "*.MID, *.WAV, *.JPEG, *.AVI, *.MP4" }
+    ],
+    correctAnswer: "A",
+    explanation: "A хувилбар дахь бүх өргөтгөл (PSD-Photoshop, GIF-хөдөлгөөнт зураг, JPEG/PNG-энгийн зураг, TIFF-өндөр нягтралтай зураг) нь зургийн файлын форматууд юм. Бусад сонголтод видео (MPEG, AVI, MP4) эсвэл дууны (MID, WAV) өргөтгөл орсон байна."
+  },
+  {
+    id: 9,
+    question: "Тодорхой бүтэцтэй, хоорондоо уялдаа холбоотой өгөгдөл, мэдээллийн цуглуулгыг юу гэж нэрлэдэг вэ?",
+    options: [
+      { id: "A", text: "Өгөгдлийн бүтэц (Data structure)" },
+      { id: "B", text: "Өгөгдлийн сан (Database)" },
+      { id: "C", text: "Мэдээллийн цуглуулга" },
+      { id: "D", text: "Мэдээллийн систем" }
+    ],
+    correctAnswer: "B",
+    explanation: "Хоорондоо холбоотой, тодорхой зохион байгуулалт, бүтэцтэйгээр хадгалагдсан өгөгдлийн нэгдлийг Өгөгдлийн сан (Database) гэж нэрлэдэг."
+  },
+  {
+    id: 10,
+    question: "Өгөгдлийн сангийн хүснэгтийн нэг мөрөнд бичигдсэн, хоорондоо хамааралтай мэдээллийг юу гэж нэрлэх вэ?",
+    options: [
+      { id: "A", text: "Талбар (Field)" },
+      { id: "B", text: "Анхдагч түлхүүр (Primary key)" },
+      { id: "C", text: "Бичлэг (Record)" },
+      { id: "D", text: "Маягт (Form)" }
+    ],
+    correctAnswer: "C",
+    explanation: "Өгөгдлийн сангийн хүснэгтийн мөрийг Бичлэг (Record) гэх бөгөөд энэ нь нэгж обьектын (жишээ нь: нэг сурагчийн) бүрэн мэдээллийг агуулдаг. Харин баганыг Талбар (Field) гэнэ."
+  }
+];
+
+export default function App() {
+  const [started, setStarted] = useState(false);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [score, setScore] = useState(0);
+  const [showResults, setShowResults] = useState(false);
+  const [isAnswered, setIsAnswered] = useState(false);
+
+  const handleStart = () => {
+    setStarted(true);
+    setCurrentQuestionIndex(0);
+    setScore(0);
+    setShowResults(false);
+    setSelectedOption(null);
+    setIsAnswered(false);
+  };
+
+  const handleOptionSelect = (optionId) => {
+    if (isAnswered) return; // Prevent changing answer
+    
+    setSelectedOption(optionId);
+    setIsAnswered(true);
+    
+    if (optionId === quizData[currentQuestionIndex].correctAnswer) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < quizData.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedOption(null);
+      setIsAnswered(false);
+    } else {
+      setShowResults(true);
+    }
+  };
+
+  // --- Start Screen Component ---
+  if (!started) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans text-slate-800">
+        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden text-center p-10">
+          <div className="mx-auto w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+            <BookOpen className="w-10 h-10 text-blue-600" />
+          </div>
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            Мэдээллийн Технологийн Сорил
+          </h1>
+          <p className="text-slate-600 mb-8 text-lg">
+            Нийгмийн сүлжээний зохистой хэрэглээ, оюуны өмч, программ хангамж болон өгөгдлийн сангийн мэдлэгээ шалгаарай. (Нийт 10 асуулт)
+          </p>
+          <button 
+            onClick={handleStart}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-full transition-colors duration-200 shadow-md shadow-blue-200"
+          >
+            Сорилыг эхлүүлэх
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Results Screen Component ---
+  if (showResults) {
+    const percentage = Math.round((score / quizData.length) * 100);
+    let message = "";
+    if (percentage >= 90) message = "Гайхалтай! Та мэдээллийн технологийн гүнзгий мэдлэгтэй юм байна.";
+    else if (percentage >= 60) message = "Сайн байна! Гэхдээ зарим зүйлсийг дахин нэг сэргээн хараарай.";
+    else message = "Хичээгээрэй! Мэдээллийн технологийн суурь ойлголтуудаа дахин уншихыг зөвлөж байна.";
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans text-slate-800">
+        <div className="max-w-xl w-full bg-white rounded-2xl shadow-xl overflow-hidden p-8 text-center">
+          <div className="mx-auto w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mb-6">
+            <Award className="w-12 h-12 text-amber-500" />
+          </div>
+          <h2 className="text-3xl font-bold mb-2">Үр дүн</h2>
+          <p className="text-slate-600 mb-6">{message}</p>
+          
+          <div className="text-5xl font-extrabold text-blue-600 mb-2">
+            {score} / {quizData.length}
+          </div>
+          <p className="text-slate-500 font-medium mb-8">Оноо ({percentage}%)</p>
+
+          <button 
+            onClick={handleStart}
+            className="flex items-center justify-center w-full sm:w-auto mx-auto bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200"
+          >
+            <RotateCcw className="w-5 h-5 mr-2" />
+            Дахин эхлэх
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Question Screen Component ---
+  const currentQuestion = quizData[currentQuestionIndex];
+
+  return (
+    <div className="min-h-screen bg-slate-50 py-8 px-4 font-sans text-slate-800 flex flex-col items-center">
+      <div className="max-w-3xl w-full">
+        
+        {/* Progress Bar */}
+        <div className="mb-6">
+          <div className="flex justify-between text-sm font-medium text-slate-500 mb-2">
+            <span>Асуулт {currentQuestionIndex + 1} / {quizData.length}</span>
+            <span>Оноо: {score}</span>
+          </div>
+          <div className="w-full bg-slate-200 rounded-full h-2.5">
+            <div 
+              className="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out" 
+              style={{ width: `${((currentQuestionIndex + 1) / quizData.length) * 100}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Question Card */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-6">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-6 leading-relaxed">
+            {currentQuestion.question}
+          </h2>
+
+          <div className="space-y-3">
+            {currentQuestion.options.map((option) => {
+              const isSelected = selectedOption === option.id;
+              const isCorrect = option.id === currentQuestion.correctAnswer;
+              
+              // Determine styles based on answer state
+              let buttonStyle = "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50 text-slate-700";
+              let icon = null;
+
+              if (isAnswered) {
+                if (isCorrect) {
+                  buttonStyle = "border-green-500 bg-green-50 text-green-800 font-medium";
+                  icon = <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 ml-3" />;
+                } else if (isSelected && !isCorrect) {
+                  buttonStyle = "border-red-400 bg-red-50 text-red-800 font-medium";
+                  icon = <XCircle className="w-5 h-5 text-red-500 shrink-0 ml-3" />;
+                } else {
+                  buttonStyle = "border-slate-200 bg-slate-50 text-slate-400 opacity-60 cursor-not-allowed";
+                }
+              }
+
+              return (
+                <button
+                  key={option.id}
+                  onClick={() => handleOptionSelect(option.id)}
+                  disabled={isAnswered}
+                  className={`w-full flex items-center justify-between text-left p-4 rounded-xl border-2 transition-all duration-200 ${buttonStyle}`}
+                >
+                  <div className="flex items-start">
+                    <span className="font-bold mr-3 mt-0.5">{option.id}.</span>
+                    <span>{option.text}</span>
+                  </div>
+                  {icon}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Explanation & Next Button Container */}
+        {isAnswered && (
+          <div className="animate-fade-in-up">
+            <div className={`rounded-xl p-5 mb-6 border ${selectedOption === currentQuestion.correctAnswer ? 'bg-green-50 border-green-200 text-green-800' : 'bg-blue-50 border-blue-200 text-blue-800'}`}>
+              <h3 className="font-bold mb-2 flex items-center">
+                {selectedOption === currentQuestion.correctAnswer ? "✓ Зөв хариулт!" : "✗ Буруу байна."}
+              </h3>
+              <p className="text-sm md:text-base leading-relaxed opacity-90">
+                {currentQuestion.explanation}
+              </p>
+            </div>
+
+            <button
+              onClick={handleNextQuestion}
+              className="w-full md:w-auto float-right flex items-center justify-center bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-8 rounded-xl transition-colors duration-200"
+            >
+              {currentQuestionIndex < quizData.length - 1 ? 'Дараагийн асуулт' : 'Үр дүн харах'}
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </button>
+          </div>
+        )}
+
+      </div>
+
+      {/* Global CSS for basic animations */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+          animation: fadeInUp 0.4s ease-out forwards;
+        }
+      `}} />
+    </div>
+  );
+}
